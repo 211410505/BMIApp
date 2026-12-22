@@ -1,0 +1,9 @@
+{
+  "name": "BMI 健康管理",
+  "short_name": "BMI計算器",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#74ebd5",
+  "theme_color": "#667eea",
+  "description": "簡單方便的 BMI 健康管理計算器"
+}

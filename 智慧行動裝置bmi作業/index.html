@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMI 計算器</title>
+<link rel="manifest" href="manifest.json">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="BMI健康管理">
+
+    <style>
+        body {
+            font-family: Arial, "Microsoft JhengHei", sans-serif;
+            background: linear-gradient(135deg, #74ebd5, #9face6);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            width: 350px;
+            max-width: calc(100% - 64px);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: #666;
+        }
+
+        label {
+            display: block;
+            text-align: left;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #5265cf;
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f1f4ff;
+            border-radius: 10px;
+            display: none;
+        }
+
+        #bmiValue {
+            font-size: 32px;
+            font-weight: bold;
+            color: #5265cf;
+        }
+
+        #category {
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .note {
+            font-size: 12px;
+            margin-top: 20px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🏃 BMI 計算器</h1>
+        <p>輸入身高與體重，計算你的 BMI</p>
+
+        <label for="height">身高（公分）</label>
+        <input
+            type="number"
+            id="height"
+            placeholder="例如：170"
+            min="50"
+            max="250"
+            step="0.1"
+        >
+
+        <label for="weight">體重（公斤）</label>
+        <input
+            type="number"
+            id="weight"
+            placeholder="例如：65"
+            min="10"
+            max="500"
+            step="0.1"
+        >
+
+        <button onclick="calculateBMI()">計算 BMI</button>
+
+        <div id="result" aria-live="polite">
+            <p>你的 BMI 數值</p>
+            <div id="bmiValue"></div>
+            <div id="category"></div>
+            <p id="description"></p>
+        </div>
+
+        <button onclick="resetBMI()" type="button">
+            重新計算
+        </button>
+
+        <p class="note">
+            成人 BMI 分類參考：<br>
+            過輕：低於 18.5<br>
+            正常：18.5 至未滿 24<br>
+            過重：24 至未滿 27<br>
+            輕度肥胖：27 至未滿 30<br>
+            中度肥胖：30 至未滿 35<br>
+            重度肥胖：35 以上
+            <br><br>
+            本工具僅供健康資訊參考。
+        </p>
+    </div>
+
+    <script>
+        function calculateBMI() {
+            const height = Number(
+                document.getElementById("height").value
+            );
+
+            const weight = Number(
+                document.getElementById("weight").value
+            );
+
+            const result = document.getElementById("result");
+            const bmiValue = document.getElementById("bmiValue");
+            const category = document.getElementById("category");
+            const description = document.getElementById("description");
+
+            if (
+                !document.getElementById("height").value ||
+                !document.getElementById("weight").value ||
+                height < 50 || height > 250 ||
+                weight < 10 || weight > 500
+            ) {
+                alert("請輸入有效的身高與體重！");
+                return;
+            }
+
+            // 將公分轉換成公尺，再計算 BMI
+            const heightInMeters = height / 100;
+            const bmi = weight / (heightInMeters * heightInMeters);
+
+            let status = "";
+            let advice = "";
+
+            if (bmi < 18.5) {
+                status = "體重過輕";
+                advice = "請留意均衡飲食與營養攝取。";
+            } else if (bmi < 24) {
+                status = "正常範圍";
+                advice = "請繼續保持均衡飲食與規律運動。";
+            } else if (bmi < 27) {
+                status = "體重過重";
+                advice = "可以留意飲食習慣與日常活動量。";
+            } else if (bmi < 30) {
+                status = "輕度肥胖";
+                advice = "建議留意生活習慣，必要時諮詢專業人員。";
+            } else if (bmi < 35) {
+                status = "中度肥胖";
+                advice = "可諮詢專業人員，規劃健康管理方式。";
+            } else {
+                status = "重度肥胖";
+                advice = "建議諮詢醫療專業人員，評估整體健康。";
+            }
+
+            bmiValue.textContent = bmi.toFixed(1);
+            category.textContent = status;
+            description.textContent = advice;
+
+            result.style.display = "block";
+        }
+
+        function resetBMI() {
+            document.getElementById("height").value = "";
+            document.getElementById("weight").value = "";
+            document.getElementById("result").style.display = "none";
+        }
+    </script>
+</body>
+</html>
