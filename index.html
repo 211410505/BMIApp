@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BMI 計算器</title>
-<link rel="manifest" href="manifest.json">
+    <title>BMI 健康管理</title>
 
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="BMI健康管理">
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="BMI健康管理">
 
     <style>
         body {
@@ -16,6 +16,7 @@
             background: linear-gradient(135deg, #74ebd5, #9face6);
             min-height: 100vh;
             margin: 0;
+            padding: 30px 0;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -93,6 +94,26 @@
             margin-top: 10px;
         }
 
+        #diet {
+            margin-top: 20px;
+            padding: 15px;
+            background: #eaf8f1;
+            border-radius: 10px;
+            text-align: left;
+            line-height: 1.8;
+        }
+
+        #diet h3 {
+            color: #27845c;
+            text-align: center;
+            margin-top: 0;
+        }
+
+        #diet p {
+            color: #444;
+            margin-bottom: 5px;
+        }
+
         .note {
             font-size: 12px;
             margin-top: 20px;
@@ -103,7 +124,7 @@
 
 <body>
     <div class="container">
-        <h1>🏃 BMI 計算器</h1>
+        <h1>🏃 BMI 健康管理</h1>
         <p>輸入身高與體重，計算你的 BMI</p>
 
         <label for="height">身高（公分）</label>
@@ -133,6 +154,12 @@
             <div id="bmiValue"></div>
             <div id="category"></div>
             <p id="description"></p>
+
+            <div id="diet">
+                <h3>🥗 專屬飲食建議</h3>
+                <p id="dietAdvice"></p>
+                <p id="foodAdvice"></p>
+            </div>
         </div>
 
         <button onclick="resetBMI()" type="button">
@@ -148,28 +175,26 @@
             中度肥胖：30 至未滿 35<br>
             重度肥胖：35 以上
             <br><br>
-            本工具僅供健康資訊參考。
+            本工具僅供健康資訊參考，
+            不取代醫療或營養專業評估。
         </p>
     </div>
 
     <script>
         function calculateBMI() {
-            const height = Number(
-                document.getElementById("height").value
-            );
+            const heightInput = document.getElementById("height");
+            const weightInput = document.getElementById("weight");
 
-            const weight = Number(
-                document.getElementById("weight").value
-            );
+            const height = Number(heightInput.value);
+            const weight = Number(weightInput.value);
 
             const result = document.getElementById("result");
-            const bmiValue = document.getElementById("bmiValue");
-            const category = document.getElementById("category");
-            const description = document.getElementById("description");
 
             if (
-                !document.getElementById("height").value ||
-                !document.getElementById("weight").value ||
+                !heightInput.value ||
+                !weightInput.value ||
+                !Number.isFinite(height) ||
+                !Number.isFinite(weight) ||
                 height < 50 || height > 250 ||
                 weight < 10 || weight > 500
             ) {
@@ -177,36 +202,68 @@
                 return;
             }
 
-            // 將公分轉換成公尺，再計算 BMI
+            // 計算 BMI
             const heightInMeters = height / 100;
             const bmi = weight / (heightInMeters * heightInMeters);
 
             let status = "";
             let advice = "";
+            let diet = "";
+            let food = "";
 
             if (bmi < 18.5) {
                 status = "體重過輕";
                 advice = "請留意均衡飲食與營養攝取。";
+                diet = "可以適量增加營養攝取，規律安排三餐，避免只吃單一種類的食物。";
+                food = "建議食物：雞蛋、魚肉、豆腐、牛奶、堅果及全穀類。";
+
             } else if (bmi < 24) {
                 status = "正常範圍";
                 advice = "請繼續保持均衡飲食與規律運動。";
+                diet = "維持均衡飲食，適量攝取各類食物，並保持規律的生活習慣。";
+                food = "建議食物：糙米、蔬菜、水果、魚肉、雞蛋及豆製品。";
+
             } else if (bmi < 27) {
                 status = "體重過重";
                 advice = "可以留意飲食習慣與日常活動量。";
+                diet = "注意每餐份量，減少含糖飲料及高熱量零食，避免過度節食。";
+                food = "建議食物：深綠色蔬菜、魚肉、豆腐、糙米及新鮮水果。";
+
             } else if (bmi < 30) {
                 status = "輕度肥胖";
                 advice = "建議留意生活習慣，必要時諮詢專業人員。";
+                diet = "建立規律飲食習慣，適度調整食物份量，減少油炸及高糖食物。";
+                food = "建議食物：蔬菜、魚肉、雞肉、豆類及全穀類。";
+
             } else if (bmi < 35) {
                 status = "中度肥胖";
                 advice = "可諮詢專業人員，規劃健康管理方式。";
+                diet = "建議尋求營養師協助，依照個人狀況規劃均衡飲食。";
+                food = "飲食方向：增加蔬菜攝取，適量補充蛋白質，減少含糖飲料。";
+
             } else {
                 status = "重度肥胖";
                 advice = "建議諮詢醫療專業人員，評估整體健康。";
+                diet = "建議接受醫療及營養專業評估，不宜自行採取極端節食方式。";
+                food = "飲食方向：依照專業人員建議，安排適合個人的飲食計畫。";
             }
 
-            bmiValue.textContent = bmi.toFixed(1);
-            category.textContent = status;
-            description.textContent = advice;
+            // 顯示 BMI 結果
+            document.getElementById("bmiValue").textContent =
+                bmi.toFixed(1);
+
+            document.getElementById("category").textContent =
+                status;
+
+            document.getElementById("description").textContent =
+                advice;
+
+            // 顯示飲食建議
+            document.getElementById("dietAdvice").textContent =
+                diet;
+
+            document.getElementById("foodAdvice").textContent =
+                food;
 
             result.style.display = "block";
         }
